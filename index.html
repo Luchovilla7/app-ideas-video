@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ideas para Videos</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React and ReactDOM CDNs -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <!-- Babel CDN to transpile JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    /* Estilos personalizados para los iconos de la checkbox */
+    input[type="checkbox"]:checked {
+      background-color: #1d4ed8; /* Color azul oscuro */
+      border-color: #1d4ed8;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 font-sans antialiased">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+    const initialIdeas = [
+      "Estás esperando estar lista. Pero ¿qué pasaría si la única forma de estar lista fuera accionar?",
+      "¿Y si tu propósito ya te eligió, pero vos seguís ignorando la señal?",
+      "La abundancia no es un número. Es una sensación. Y empieza por lo que pensás cada mañana.",
+      "Tu mente crea tu mercado. Si no creés que podés cobrar más, tu cliente tampoco.",
+      "Dejé de perseguir validación, y ahí empezó la expansión.",
+      "Un día me harté del Excel, y decidí diseñar mi vida desde Canva.",
+      "La primera vez que cobré por una mentoría... pensé que era un error.",
+      "Te cuento por qué lloré el día que renuncié a mi trabajo (y por qué fue lo mejor que me pasó).",
+      "¿Sabés qué cambió mi negocio? No fue un curso. Fue una decisión.",
+      "Todo empezó con una idea en la ducha… y terminó en un lanzamiento.",
+      "Tres cosas que aprendí vendiendo sin miles de seguidores.",
+      "La clave no es hacer más reels. Es tener un mensaje que vibre.",
+      "Si no sabés qué vender, empecemos por esto: ¿qué resolverías gratis aunque no te pagaran?",
+      "No necesitás más herramientas, necesitás más dirección.",
+      "Más dirección.",
+      "La estrategia de contenido que usé para vender sin vender.",
+      "¿Estás emprendiendo para vos o para que te aprueben?",
+      "¿Qué pasaría si hoy fueras la mujer que querés ser dentro de 5 años?",
+      "¿De qué te estás escondiendo cuando decís que no tenés tiempo?",
+      "¿Y si ya tenés todo lo necesario pero te falta coraje?",
+      "¿Qué historia sobre el dinero te sigue condicionando?",
+      "Estar ocupada no es lo mismo que estar avanzando.",
+      "No te estás mostrando porque te sigue importando más agradar que impactar.",
+      "La excusa del ‘todavía no sé qué’ te está robando años de vida.",
+      "El propósito no paga las cuentas… hasta que lo volvés negocio.",
+      "Querés abundancia, pero pensás como empleada.",
+      "Este es el ritual que hago antes de vender mis mentorías.",
+      "3 frases que me repito cada vez que tengo miedo de lanzar algo nuevo.",
+      "Lo primero que hago cada lunes como mujer que lidera su negocio.",
+      "El hábito que cambió mi productividad no es una app: es una decisión.",
+      "Mi mantra favorito cuando siento que nada funciona: 'Lo que es para mí, me encuentra trabajando'."
+    ];
+
+    function VideoIdeaGenerator() {
+      const [ideas, setIdeas] = useState([]);
+      const [currentIdea, setCurrentIdea] = useState(null);
+      const [monthlyGoal, setMonthlyGoal] = useState("");
+      const [goalInput, setGoalInput] = useState("");
+
+      useEffect(() => {
+        const savedGoal = localStorage.getItem("monthlyGoal");
+        if (savedGoal) {
+          setMonthlyGoal(savedGoal);
+          setGoalInput(savedGoal);
+        } else {
+          const defaultGoal = "Grabar y publicar al menos 20 videos auténticos y alineados a mi propósito, con impacto y sin filtro.";
+          setMonthlyGoal(defaultGoal);
+          setGoalInput(defaultGoal);
+        }
+
+        const savedIdeas = localStorage.getItem("videoIdeas");
+        if (savedIdeas) {
+          setIdeas(JSON.parse(savedIdeas));
+        } else {
+          const initial = initialIdeas.map((idea) => ({ text: idea, done: false }));
+          setIdeas(initial);
+        }
+      }, []);
+
+      useEffect(() => {
+        if (ideas.length > 0) {
+          localStorage.setItem("videoIdeas", JSON.stringify(ideas));
+        }
+      }, [ideas]);
+
+      const handleClick = () => {
+        const unfinished = ideas.filter((i) => !i.done);
+        const randomIndex = Math.floor(Math.random() * unfinished.length);
+        setCurrentIdea(unfinished[randomIndex]);
+      };
+
+      const toggleDone = (ideaText) => {
+        setIdeas((prev) =>
+          prev.map((idea) =>
+            idea.text === ideaText ? { ...idea, done: !idea.done } : idea
+          )
+        );
+      };
+
+      const handleGoalSave = () => {
+        setMonthlyGoal(goalInput);
+        localStorage.setItem("monthlyGoal", goalInput);
+      };
+
+      const completed = ideas.filter((i) => i.done).length;
+      const progress = Math.round((completed / ideas.length) * 100);
+
+      // Componentes de la UI simplificados
+      const Card = ({ children, className }) => <div className={`rounded-xl border bg-card text-card-foreground shadow ${className}`}>{children}</div>;
+      const CardContent = ({ children, className }) => <div className={`p-6 ${className}`}>{children}</div>;
+      const Button = ({ children, onClick, className }) => <button onClick={onClick} className={`inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-background h-10 px-4 py-2 ${className}`}>{children}</button>;
+      const Checkbox = ({ checked, onCheckedChange }) => <input type="checkbox" checked={checked} onChange={onCheckedChange} className="w-4 h-4 rounded-full border border-gray-400 checked:bg-blue-800 focus:ring-blue-800" />;
+      const Progress = ({ value, className }) => <div className={`relative h-2 w-full overflow-hidden rounded-full bg-gray-200 ${className}`}><div className="h-full bg-blue-800 transition-all" style={{ width: `${value}%` }}></div></div>;
+      const Input = ({ type, className, value, onChange }) => <input type={type} value={value} onChange={onChange} className={`flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`} />;
+
+      return (
+        <div className="flex flex-col items-center justify-start min-h-screen p-4 gap-6 bg-gray-100">
+          <div className="flex flex-col md:flex-row items-start justify-center w-full max-w-5xl gap-6">
+            <Card className="w-full md:w-1/2 text-center bg-purple-300">
+              <CardContent className="p-8">
+                <h1 className="text-2xl font-semibold mb-4">Disparador del día 🎥</h1>
+                {currentIdea ? (
+                  <div className="mb-6">
+                    <p className="text-2xl mb-2">{currentIdea.text}</p>
+                    <label className="flex items-center justify-center gap-2">
+                      <Checkbox
+                        checked={currentIdea.done}
+                        onCheckedChange={() => toggleDone(currentIdea.text)}
+                      />
+                      <span>Marcar como hecho</span>
+                    </label>
+                  </div>
+                ) : (
+                  <p className="text-2xl mb-6 text-gray-700">Presioná el botón para generar una idea nueva</p>
+                )}
+                <Button onClick={handleClick} className="bg-blue-800 hover:bg-blue-900 text-white">Mostrar una idea</Button>
+              </CardContent>
+            </Card>
+
+            <Card className="w-full md:w-1/2 bg-purple-300">
+              <CardContent className="p-8">
+                <h2 className="text-xl font-semibold mb-4 text-center">Dashboard de progreso</h2>
+                <p className="mb-2 text-center">{completed} de {ideas.length} ideas completadas</p>
+                <Progress value={progress} className="bg-zinc-300 mb-4 h-4" />
+                <ul className="list-disc list-inside space-y-1 max-h-[400px] overflow-auto">
+                  {ideas.filter((i) => i.done).map((idea, index) => (
+                    <li key={index} className="text-purple-600 text-sm">{idea.text}</li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card className="w-full mt-6 max-w-5xl bg-purple-300">
+            <CardContent className="p-6 text-center">
+              <h3 className="text-lg font-medium mb-2">🎯 Objetivo del mes:</h3>
+              <p className="text-3xl italic font-semibold mb-4">{monthlyGoal}</p>
+              <div className="flex flex-col md:flex-row items-center justify-center gap-4">
+                <Input
+                  type="text"
+                  className="w-full md:w-2/3 bg-stone-50"
+                  value={goalInput}
+                  onChange={(e) => setGoalInput(e.target.value)}
+                />
+                <Button onClick={handleGoalSave} className="bg-blue-800 hover:bg-blue-900 text-white">Actualizar</Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      );
+    }
+    
+    // Render the React component
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<VideoIdeaGenerator />);
+  </script>
+</body>
+</html>
